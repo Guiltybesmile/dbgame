@@ -1,0 +1,4 @@
+postgres/data/ 
+nodered/data/ 
+node_modules/ 
+.env 

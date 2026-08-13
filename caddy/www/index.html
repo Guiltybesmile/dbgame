@@ -1,1 +1,310 @@
-<h1>Caddy is running</h1>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Global Games - อันดับเกมยอดนิยมระดับโลก</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Kanit) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kanit', sans-serif; }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-hover:hover {
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.35);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white">
+
+    <!-- Background Decoration -->
+    <div class="fixed top-0 left-1/4 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="fixed bottom-0 right-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        <!-- Header Section -->
+        <header class="text-center mb-12">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 text-xs font-semibold uppercase tracking-wider mb-4">
+                🔥 Most Played & Popular Games
+            </div>
+            <h1 class="text-4xl sm:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-500 mb-4 tracking-tight">
+                อันดับเกมยอดนิยมระดับโลก
+            </h1>
+            <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto font-light">
+                รวมสุดยอดเกมฮิตที่มีผู้เล่นมากที่สุดในโลก ทั้งแนว Battle Royale, Tactical Shooter และ Gacha RPG
+            </p>
+        </header>
+
+        <!-- Category Filter Buttons -->
+        <div class="flex flex-wrap justify-center gap-3 mb-10">
+            <button onclick="filterCategory('all')" class="filter-btn active px-5 py-2.5 rounded-xl font-medium text-sm transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-600/30">
+                ทั้งหมด
+            </button>
+            <button onclick="filterCategory('FPS')" class="filter-btn px-5 py-2.5 rounded-xl font-medium text-sm transition-all glass-card text-slate-300 hover:text-white hover:border-indigo-500/50">
+                🎯 Tactical & FPS
+            </button>
+            <button onclick="filterCategory('BR')" class="filter-btn px-5 py-2.5 rounded-xl font-medium text-sm transition-all glass-card text-slate-300 hover:text-white hover:border-indigo-500/50">
+                🪂 Battle Royale
+            </button>
+            <button onclick="filterCategory('RPG')" class="filter-btn px-5 py-2.5 rounded-xl font-medium text-sm transition-all glass-card text-slate-300 hover:text-white hover:border-indigo-500/50">
+                ⚔️ RPG & Gacha
+            </button>
+        </div>
+
+        <!-- Games Grid Container -->
+        <main id="game-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Game Cards จะถูกแสดงตรงนี้โดย JavaScript -->
+        </main>
+
+        <!-- Footer -->
+        <footer class="mt-20 text-center text-slate-500 text-sm border-t border-slate-800/80 pt-8">
+            <p>Frontend Development Server • Powered by Docker & Caddy</p>
+        </footer>
+
+    </div>
+
+    <!-- Modal Popup สำหรับแสดงรายละเอียดเจาะลึก -->
+    <div id="game-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden transition-all duration-300">
+        <div class="glass-card bg-slate-900 border border-slate-700/80 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl relative animate-fade-in">
+            <!-- Close Button -->
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-slate-950/60 text-slate-300 hover:text-white hover:bg-slate-800 flex items-center justify-center transition-all">
+                ✕
+            </button>
+
+            <!-- Modal Image Header -->
+            <div class="relative h-64 w-full overflow-hidden">
+                <img id="modal-img" src="" alt="" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
+                <div class="absolute bottom-4 left-6 right-6 flex justify-between items-end">
+                    <div>
+                        <span id="modal-tag" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 mb-2 inline-block"></span>
+                        <h2 id="modal-title" class="text-3xl font-extrabold text-white"></h2>
+                    </div>
+                    <span id="modal-rating" class="text-amber-400 font-bold text-lg bg-slate-950/80 px-3 py-1 rounded-lg border border-slate-800"></span>
+                </div>
+            </div>
+
+            <!-- Modal Content Body -->
+            <div class="p-6 space-y-4">
+                <p id="modal-desc" class="text-slate-300 text-base leading-relaxed font-light"></p>
+
+                <div class="grid grid-cols-2 gap-4 pt-2">
+                    <div class="bg-slate-950/50 p-4 rounded-xl border border-slate-800">
+                        <span class="text-xs text-slate-500 block mb-1">ผู้พัฒนา / ผู้ให้บริการ</span>
+                        <span id="modal-dev" class="text-sm font-semibold text-slate-200"></span>
+                    </div>
+                    <div class="bg-slate-950/50 p-4 rounded-xl border border-slate-800">
+                        <span class="text-xs text-slate-500 block mb-1">แพลตฟอร์มที่รองรับ</span>
+                        <span id="modal-platform" class="text-sm font-semibold text-slate-200"></span>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-950/30 p-4 rounded-xl border border-indigo-500/20">
+                    <span class="text-xs text-indigo-400 font-semibold block mb-1">จุดเด่นของเกม</span>
+                    <p id="modal-highlight" class="text-sm text-slate-300"></p>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-slate-950/80 border-t border-slate-800 flex justify-between items-center">
+                <span id="modal-active" class="text-xs text-emerald-400 font-medium"></span>
+                <button onclick="closeModal()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm rounded-lg transition-all">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Data Handling -->
+    <script>
+        // ข้อมูลเกมแบบละเอียดพร้อมรูปภาพ
+        const gamesData = [
+            {
+                id: 1,
+                title: "PUBG: BATTLEROUND",
+                category: "BR",
+                tag: "Battle Royale",
+                rating: "★ 4.8",
+                activePlayers: "100M+ Active",
+                img: "https://image.api.playstation.com/vulcan/ap/rnd/202602/0504/a667297e99ffe4f306b1b513ffd1f38b429ab22ab4848408.png",
+                shortDesc: "เกมยิงเอาชีวิตรอดสุดคลาสสิก ต้นตำรับ Battle Royale กระโดดร่มลงเกาะและไต่เต้าเป็นคนสุดท้าย",
+                fullDesc: "PUBG: BATTLEGROUNDS คือเกมยิงแนวต่อสู้เอาชีวิตรอดที่นำผู้เล่น 100 คนมาต่อสู้กันบนเกาะอันกว้างใหญ่ ผู้เล่นต้องค้นหาอาวุธ ชุดเกราะ และยานพาหนะ พร้อมหลบหนีจากวงบีบอันตรายเพื่อเอาชีวิตรอดเป็นคนสุดท้าย",
+                developer: "KRAFTON, Inc.",
+                platform: "PC, Console, Mobile",
+                highlight: "ระบบแรงโน้มถ่วงของกระสุนสุดสมจริง ยานพาหนะหลากหลาย และการวางแผนกลยุทธ์ทีมที่ตื่นเต้น",
+                badgeBg: "bg-amber-500/20 text-amber-300 border-amber-500/30"
+            },
+            {
+                id: 2,
+                title: "VALORANT",
+                category: "FPS",
+                tag: "Tactical FPS",
+                rating: "★ 4.9",
+                activePlayers: "20M+ Daily",
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfwN9dy8JDcKdtNSGGpK8bnBgBwzxFZ9W_BtR4g3DRfw&s=10",
+                shortDesc: "เกมยิงกลยุทธ์แบบ 5v5 จาก Riot Games ผสมผสานการยิงสุดแม่นยำกับสกิลตัวละคร Agent",
+                fullDesc: "VALORANT เน้นการใช้ไหวพริบและการดวลปืนสุดคมในรูปแบบ 5v5 ฝ่ายโจมตีต้องกู้คืน/วางเครื่อง Spike ส่วนฝ่ายป้องกันต้องยับยั้ง ตัวละครแต่ละตัว (Agent) มีสกิลเฉพาะทางที่สามารถเปลี่ยนจังหวะการต่อสู้ได้",
+                developer: "Riot Games",
+                platform: "PC, PlayStation 5, Xbox Series X/S",
+                highlight: "อัตราการส่งข้อมูลสูงถึง 128-tick Server, ระบบป้องกันการโกง Vanguard และการแข่งขัน Esports ระดับโลก",
+                badgeBg: "bg-rose-500/20 text-rose-300 border-rose-500/30"
+            },
+            {
+                id: 3,
+                title: "HONKAI: STAR RAIL",
+                category: "RPG",
+                tag: "Turn-Based RPG",
+                rating: "★ 4.8",
+                activePlayers: "30M+ Monthly",
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1_G6GFNxBtzOxroyjFclzgPrvw9Lcj1MwDuyXx57f0g&s=10",
+                shortDesc: "การผจญภัยท่องอวกาศแบบ Turn-Based ภาพกราฟิกสวยงามระดับอนิเมะสมจริงจาก HoYoverse",
+                fullDesc: "ผู้เล่นรับบทเป็น 'ผู้บุกเบิก' ออกเดินทางท่องกาแลกซี่ด้วยรถไฟ Astral Express เพื่อแก้ไขวิกฤตการณ์แห่ง Stellaron ร่วมกับเพื่อนร่วมทีมหลากหลายบุคลิก ผ่านระบบการต่อสู้สลับตาที่เน้นการจัดทีมและแพ้ทางธาตุ",
+                developer: "HoYoverse",
+                platform: "PC, iOS, Android, PS5",
+                highlight: "งานภาพและคัทซีนระดับภาพยนตร์อนิเมะ ดนตรีประกอบระดับวงออร์เคสตรา และเนื้อเรื่องสุดเข้มข้น",
+                badgeBg: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30"
+            },
+            {
+                id: 4,
+                title: "OVERWATCH 2",
+                category: "FPS",
+                tag: "Hero Shooter",
+                rating: "★ 4.5",
+                activePlayers: "15M+ Monthly",
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSH2djkAzdZwQYNFFohmIOGDN6LVdvmsmk6-6gglpexDQ&s=10",
+                shortDesc: "เกมยิงต่อสู้ทีม 5v5 ระดับตำนาน เน้นการทำงานเป็นทีมและใช้ความสามารถของเหล่า Hero",
+                fullDesc: "Overwatch 2 คือเกมแอ็กชันทีมแบบเล่นฟรีที่ตั้งอยู่ในอนาคตที่สดใส ผู้เล่นจะได้เลือกฮีโร่จากมากกว่า 40 ตัวละคร แบ่งตามหน้าที่ Tank, Damage และ Support เพื่อเข้าทำภารกิจยึดพื้นที่หรือดันรถเข้าจุดเป้าหมาย",
+                developer: "Blizzard Entertainment",
+                platform: "PC, PS4/PS5, Xbox, Switch",
+                highlight: "การปรับรูปแบบเป็น 5v5 เพิ่มความรวดเร็วในการต่อสู้ และการทำงานร่วมกันของสกิลฮีโร่ที่หลากหลาย",
+                badgeBg: "bg-orange-500/20 text-orange-300 border-orange-500/30"
+            },
+            {
+                id: 5,
+                title: "WUTHERING WAVES",
+                category: "RPG",
+                tag: "Action RPG",
+                rating: "★ 4.7",
+                activePlayers: "20M+ Players",
+                img: "https://pbs.twimg.com/media/HGGjURpWkAEWHUE.jpg",
+                shortDesc: "เกม Open-World Action RPG โลกหลังการล่มสลาย จุดเด่นระบบต่อสู้คอมโบสุดลื่นไหล",
+                fullDesc: "รับบทเป็น 'Rover' ผู้ตื่นขึ้นมาในโลกใหม่ที่เต็มไปด้วยปริศนาและมอนสเตอร์ทรงพลัง ออกสำรวจพื้นที่โอเพ่นเวิลด์กว้างใหญ่ ใช้ความสามารถในการหลบหลีก สวนกลับ (Parry) และเก็บสะสมมอนสเตอร์มาช่วยต่อสู้ผ่านระบบ Echo",
+                developer: "KURO GAMES",
+                platform: "PC, iOS, Android",
+                highlight: "ระบบการต่อสู้ไร้ขีดจำกัด การวิ่งไต่กำแพงรวดเร็ว และระบบสะสม Echo มาใช้เป็นสกิลช่วยสู้",
+                badgeBg: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+            },
+            {
+                id: 6,
+                title: "NIKKE",
+                category: "RPG",
+                tag: "Sci-Fi Shooter RPG",
+                rating: "★ 4.6",
+                activePlayers: "10M+ Global",
+                img: "https://www.levelinfinite.com/wp-content/uploads/2024/09/Nikke-image-3.png",
+                shortDesc: "เกมยิงแนวไซไฟสะสมตัวละครนิกเกะ ต่อสู้เพื่อทวงคืนพื้นดินจากการรุกรานของเอเลี่ยน",
+                fullDesc: "GODDESS OF VICTORY: NIKKE เป็นเกมยิงกลยุทธ์มุมมองด้านหลัง บัญชาการเหล่าสาวๆ แอนดรอยด์สังหาร 'NIKKE' เพื่อกอบกู้มนุษยชาติจากการล่มสลาย นำเสนอเนื้อเรื่องแนวดาร์กไซไฟร่วมกับเพลงประกอบอันดุเดือด",
+                developer: "SHIFT UP / Level Infinite",
+                platform: "PC, iOS, Android",
+                highlight: "แอนิเมชันเคลื่อนไหวแบบ Live2D สมจริง ฟิสิกส์การยิงสุดมันส์ และเนื้อเรื่องดราม่าเข้มข้น",
+                badgeBg: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30"
+            }
+        ];
+
+        const grid = document.getElementById('game-grid');
+
+        // แสดงผลการ์ดเกม
+        function renderGames(data) {
+            grid.innerHTML = data.map(game => `
+                <div class="glass-card rounded-2xl overflow-hidden hover:-translate-y-2 transition-all duration-300 glow-hover flex flex-col justify-between group">
+                    <div>
+                        <!-- Game Thumbnail Image -->
+                        <div class="relative h-48 w-full overflow-hidden">
+                            <img src="${game.img}" alt="${game.title}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-lg text-xs font-semibold border backdrop-blur-md ${game.badgeBg}">
+                                ${game.tag}
+                            </span>
+                            <span class="absolute top-3 right-3 text-amber-400 text-xs font-bold bg-slate-950/80 px-2 py-1 rounded-md backdrop-blur-md border border-slate-800">
+                                ${game.rating}
+                            </span>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="p-5">
+                            <h3 class="text-xl font-bold text-white mb-2 group-hover:text-indigo-400 transition-colors">
+                                ${game.title}
+                            </h3>
+                            <p class="text-slate-400 text-xs leading-relaxed font-light line-clamp-2 mb-4">
+                                ${game.shortDesc}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer -->
+                    <div class="px-5 py-3.5 bg-slate-900/80 border-t border-slate-800/80 flex justify-between items-center">
+                        <span class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            ${game.activePlayers}
+                        </span>
+                        <button onclick="openModal(${game.id})" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1 bg-indigo-500/10 hover:bg-indigo-500/20 px-3 py-1.5 rounded-lg border border-indigo-500/30 transition-all">
+                            ดูรายละเอียด ➔
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ฟังก์ชันเปิด Modal พร้อมใส่ข้อมูล
+        function openModal(id) {
+            const game = gamesData.find(g => g.id === id);
+            if (!game) return;
+
+            document.getElementById('modal-img').src = game.img;
+            document.getElementById('modal-title').innerText = game.title;
+            document.getElementById('modal-tag').innerText = game.tag;
+            document.getElementById('modal-rating').innerText = game.rating;
+            document.getElementById('modal-desc').innerText = game.fullDesc;
+            document.getElementById('modal-dev').innerText = game.developer;
+            document.getElementById('modal-platform').innerText = game.platform;
+            document.getElementById('modal-highlight').innerText = game.highlight;
+            document.getElementById('modal-active').innerText = "🟢 " + game.activePlayers;
+
+            const modal = document.getElementById('game-modal');
+            modal.classList.remove('hidden');
+        }
+
+        // ฟังก์ชันปิด Modal
+        function closeModal() {
+            document.getElementById('game-modal').classList.add('hidden');
+        }
+
+        // กรองหมวดหมู่
+        function filterCategory(category) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                btn.className = 'filter-btn px-5 py-2.5 rounded-xl font-medium text-sm transition-all glass-card text-slate-300 hover:text-white hover:border-indigo-500/50';
+            });
+
+            event.target.className = 'filter-btn active px-5 py-2.5 rounded-xl font-medium text-sm transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-600/30';
+
+            if (category === 'all') {
+                renderGames(gamesData);
+            } else {
+                renderGames(gamesData.filter(g => g.category === category));
+            }
+        }
+
+        // โหลดครั้งแรก
+        renderGames(gamesData);
+    </script>
+</body>
+</html>
